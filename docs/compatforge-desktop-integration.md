@@ -12,8 +12,14 @@ queries preserve the current launcher set.
 | Repository source | Installed path | Mode |
 |---|---|---|
 | `tools/compatforge_desktop.py` | `/usr/libexec/forge-desktop/compatforge-desktop-sync` | 0755 |
+| `tools/forge_provider_contract.py` | `/usr/libexec/forge-desktop/forge_provider_contract.py` | 0644 |
+| `tools/compatforge-provider-lock-v1.json` | `/usr/libexec/forge-desktop/compatforge-provider-lock-v1.json` | 0644 |
 | `services/compatforge/forge-compatforge-desktop-sync.service` | `/usr/lib/systemd/user/forge-compatforge-desktop-sync.service` | 0644 |
 | `services/compatforge/forge-compatforge-desktop-sync.timer` | `/usr/lib/systemd/user/forge-compatforge-desktop-sync.timer` | 0644 |
+
+The adapter checks the pinned CLI identity before export and validates the
+executor and daemon in the bound v2 reply before touching launchers.
+[Provider contract](provider-preflight-v1.md)
 
 ForgeOS's verified candidate-image integration installs global ordinary-user
 wants for `compatforge.service` and this timer under `graphical-session.target`.

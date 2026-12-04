@@ -21,6 +21,9 @@ Fields are tab separated. No command accepts an executable or file path:
 - `1\tworkspace\t0..3`
 - `1\tmove\tID\t0..3`
 - `1\tlauncher\t0|1\tSERIAL` (unsigned 32-bit correlation number)
+- `1\toutput\tOUTPUT_ID\t1000|1500|2000\tX\tY` (preview output placement and scale)
+- `1\tdisplay-confirm` and `1\tdisplay-revert`
+- `1\tnotices-bus\tUNIQUE_BUS_NAME` (register the shell's notification bus identity)
 
 IDs look like `w0000000000000004`, are opaque to clients, contain no PID/pointer,
 and are never reused in one compositor lifetime. Stale IDs are rejected against
@@ -30,9 +33,10 @@ workspace. Lock policy gates controls; M3 still must implement real locking.
 
 Authoritative snapshot header: `1\tstate\tWIDTH\tHEIGHT\tWORKSPACE\tLAUNCHER\n`.
 Each window line: `ID\tTITLE_HEX\tAPP_ID_HEX\tWORKSPACE\tMINIMIZED\tMAXIMIZED\tFULLSCREEN\tFOCUSED\n`.
-Lists are ordered by stable ID. State omits shell surfaces. Hex metadata cannot
-inject delimiters; QML displays titles as PlainText. No output configuration
-verb is advertised until M3 implements tested mode transactions.
+Lists are ordered by stable ID. State omits shell surfaces. Hex metadata keeps
+delimiters intact, and QML displays titles as PlainText. The display controls
+preview placement and scale, commit confirmed edits and revert timed-out edits.
+[Display evidence](../evidence/m3/display/README.md)
 
 Shell surface titles `forge.background`, `forge.panel`, `forge.dock`, and
 `forge.launcher` only gain special placement after Wayland credentials match

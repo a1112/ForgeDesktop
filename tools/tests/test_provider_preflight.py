@@ -16,7 +16,7 @@ class ProviderPreflightTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.trace = self.root / "trace"
         self.client = self.root / "compatforge-cli"
         self.requirements = json.loads(desktop.PROVIDER_LOCK.read_bytes())

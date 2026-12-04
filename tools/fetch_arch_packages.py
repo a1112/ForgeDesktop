@@ -61,11 +61,17 @@ def main():
     parser.add_argument('--urls', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    urls = {}
+    for url in args.urls.read_text().splitlines():
+        name = archive_filename(url)
+        if name in urls and urls[name] != url:
+            raise ValueError(f'conflicting archive URLs for {name}')
+        urls[name] = url
+
     args.output.mkdir(parents=True, exist_ok=True)
     meta = metadata(args.db)
     packages, jobs = [], []
-    for url in args.urls.read_text().splitlines():
-        name = archive_filename(url)
+    for name, url in urls.items():
         fields = meta[name]
         size = int(fields['CSIZE'][0])
         if not 0 < size <= 1024 ** 3:

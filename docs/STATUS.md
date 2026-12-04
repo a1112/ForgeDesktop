@@ -38,7 +38,7 @@ stability issue. See `evidence/kwin-candidate/i18n-v7.md`.
 
 The v8 candidate includes the Fcitx runtime and KWin virtual keyboard default.
 Its fresh isolated Wayland login displayed the Fcitx Pinyin welcome prompt and
-shut down cleanly. The current 6094 guest separately passed Qt/GTK Chinese
+shut down cleanly. The 6094 guest separately passed Qt/GTK Chinese
 composition, cross-toolkit clipboard text and Thunar-to-Mousepad file drag/drop.
 See `evidence/kwin-candidate/ime-clipboard-dnd.md`.
 
@@ -54,3 +54,44 @@ See `evidence/kwin-candidate/ime-clipboard-dnd.md`.
 | M5 delivery | Pending | KWin performance gates, artifacts/image, default switch/recovery |
 
 Do not switch the user's default session while any required gate is pending.
+
+The 2026-12-02 audit records local fixes, earlier runtime evidence, and the
+remaining conditions for each module. [Project audit](evidence/2026-12-02-project-audit.md)
+
+## P3 repeatable desktop smoke check
+
+Reviewed 2026-12-01. The isolated v8 boot started Fcitx. Chinese input and
+GTK↔Qt clipboard passed in the earlier 6094 guest. The earlier lock-screen check
+used privileged test control to clear the lock. A single run covering all four
+steps, including password rejection and unlock, is pending.
+[v8 boot][p3-boot] · [6094 input and clipboard][p3-ime] · [Lock screen][p3-lock]
+
+For the next run, obtain the existing v8 raw image and verify its SHA-256 using
+the receipt. Use a software-rendered x86_64 QEMU guest (2 vCPU, 4 GiB, 1280×800)
+with a fresh disposable qcow2 overlay, separate UEFI state and access to the
+guest console and QMP. Use an ordinary test account with a password. Disable
+automatic login and keep privileged test unlock controls disabled in the
+overlay. [v8 image receipt][p3-image]
+
+1. **Start.** Select `ForgeDesktop (KWin)` in LightDM and sign in. Confirm an
+   ordinary-user Wayland session, KWin and `plasmashell`. Open GTK Mousepad and
+   Qt System Settings side by side.
+2. **Input.** In the Qt keyboard test field, type `nihao` with Fcitx Pinyin and
+   commit `你好`. In Mousepad, type `shijie` and commit `世界`. Verify the
+   candidate appears at the text cursor in each app.
+3. **Clipboard.** Use the guest apps' menus to copy `世界` from Mousepad and
+   paste it after `你好` in Qt. Copy `你好世界` from Qt and paste over the
+   `世界` text in Mousepad. Confirm both directions produce `你好世界`.
+4. **Lock and unlock.** Lock from Plasma. Submit one incorrect password and
+   confirm the desktop remains inaccessible. Unlock with the test account's
+   correct password and verify that both windows still display `你好世界`.
+
+Record the image SHA-256, VM configuration and each step's result with guest
+screenshots and an independent QMP frame of the lock screen. Preserve the
+relevant guest session log if locking or unlocking fails. Keep passwords out of
+the evidence.
+
+[p3-boot]: evidence/kwin-candidate/ime-clipboard-dnd.md#isolated-v8-image-and-first-boot
+[p3-ime]: evidence/kwin-candidate/ime-clipboard-dnd.md#observed-behavior
+[p3-lock]: evidence/kwin-candidate/visual-acceptance.md#shutdown-and-performance-observations
+[p3-image]: evidence/kwin-candidate/kwin-ime-v8-image-receipt.json

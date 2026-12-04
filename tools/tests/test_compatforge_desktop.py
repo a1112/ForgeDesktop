@@ -28,7 +28,7 @@ def export(name="压缩 文件 100%", generation="gen-job-1"):
 class ReconcileTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.apps = self.root / "data" / "applications"
         self.state = self.root / "state"
 
@@ -52,6 +52,37 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(self.sync({"schemaVersion": "1", "entries": []})["removed"], [entry.name])
         self.assertFalse(entry.exists())
         self.assertEqual(defaults.read_text(), "[Default Applications]\ntext/plain=user.desktop;\n")
+
+    def test_unicode_separator_in_launcher_name_is_preserved(self):
+        export_data = export("压缩\u2028工具\u2029窗口")
+        entry_id = export_data["entries"][0]["entryId"]
+
+        self.assertEqual(self.sync(export_data)["written"], [entry_id])
+        self.assertIn("Name=压缩\u2028工具\u2029窗口\n".encode("utf-8"),
+                      (self.apps / entry_id).read_bytes())
+
+    def test_launcher_name_rejects_del_and_c1_controls(self):
+        for character in ("\x7f", "\x80", "\x85", "\x9f"):
+            with self.subTest(character=character), self.assertRaises(ValueError):
+                self.sync(export(f"Name{character}suffix"))
+        self.assertFalse(self.apps.exists())
+
+    @unittest.skipUnless(os.name == "posix" and os.geteuid() != 0,
+                         "requires an ordinary POSIX user")
+    def test_empty_xdg_home_variables_use_default_user_paths(self):
+        export_data = export()
+        entry_id = export_data["entries"][0]["entryId"]
+        with mock.patch.dict(os.environ, {"XDG_DATA_HOME": "", "XDG_STATE_HOME": ""}), \
+                mock.patch.object(desktop.Path, "home", return_value=self.root), \
+                mock.patch.object(desktop, "query_export", return_value=export_data), \
+                mock.patch.object(sys, "argv", ["compatforge-desktop-sync"]), \
+                mock.patch.object(desktop.subprocess, "run") as refresh, mock.patch("builtins.print"):
+            desktop.main()
+        applications = self.root / ".local/share/applications"
+        self.assertTrue((applications / entry_id).is_file())
+        self.assertTrue((self.root / ".local/state/forge-desktop/compatforge/launchers-v1.json").is_file())
+        self.assertEqual(refresh.call_args.args[0],
+                         ["/usr/bin/update-desktop-database", str(applications)])
 
     def test_foreign_files_and_user_edits_are_never_overwritten_or_deleted(self):
         data = export()

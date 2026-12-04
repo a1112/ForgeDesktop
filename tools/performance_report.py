@@ -16,6 +16,12 @@ import re
 import statistics
 
 
+DESKTOP_PROCESS_PAIRS = (
+    {'forge-compositor', 'forge-shell'},
+    {'kwin_wayland', 'plasmashell'},
+)
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -66,15 +72,28 @@ def launcher(text):
     return results
 
 
+def sample_matches_desktop(sample, names):
+    try:
+        rows = sample['groups']['desktop']
+        return len(rows) == len(names) and {row['name'] for row in rows.values()} == names
+    except (AttributeError, KeyError, TypeError):
+        return False
+
+
 def processes(capture):
     require(type(capture.get('schemaVersion')) is int and capture['schemaVersion'] == 1,
             'unsupported process metrics schema')
     value = capture.get('summary', {}).get('desktop', {})
     selection = capture.get('selection', {}).get('desktop', {})
+    names = selection.get('names')
+    selected = set(names) if type(names) is list and all(type(name) is str for name in names) else set()
+    samples = capture.get('samples')
     qualified = (finite(capture.get('duration_seconds'))
         and capture['duration_seconds'] >= 60
         and selection.get('descendants') is False
-        and set(selection.get('names', [])) == {'forge-compositor','forge-shell'}
+        and selected in DESKTOP_PROCESS_PAIRS
+        and type(samples) is list and len(samples) >= 2
+        and all(sample_matches_desktop(sample, selected) for sample in samples)
         and value.get('stable_process_set') is True and value.get('complete_pss') is True
         and all(finite(value.get(key)) for key in ('cpu_percent_one_core','pss_mib_mean','pss_mib_max')))
     return dict(qualified=qualified, duration_seconds=capture.get('duration_seconds'),

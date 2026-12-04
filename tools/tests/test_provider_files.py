@@ -13,11 +13,12 @@ class ProviderFileTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.lock = self.root / "lock.json"
         self.lock.write_bytes((Path(__file__).parents[1] / "compatforge-provider-lock-v1.json").read_bytes())
 
     def test_lock_rejects_symlink_hardlink_fifo_and_linked_parent(self):
+        self.assertEqual(contract.load_lock(self.lock), json.loads(self.lock.read_bytes()))
         link = self.root / "link"
         link.symlink_to(self.lock)
         hardlink = self.root / "hard"
@@ -47,6 +48,7 @@ class ProviderFileTests(unittest.TestCase):
         with mock.patch.object(contract.os, "read", swap):
             with self.assertRaises(contract.ContractError):
                 contract.load_lock(self.lock)
+        self.assertTrue(replaced)
         self.lock.unlink()
         self.lock.write_bytes(b"data")
         allocated = []
@@ -58,6 +60,7 @@ class ProviderFileTests(unittest.TestCase):
         with mock.patch.object(contract.os, "read", grow):
             with self.assertRaises(contract.ContractError):
                 contract.read_regular_bytes(self.lock, 4)
+        self.assertTrue(allocated)
         self.assertLessEqual(sum(allocated), 5)
 
     def test_utf8_only_and_shared_raw_vectors(self):

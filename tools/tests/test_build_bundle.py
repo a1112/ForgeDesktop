@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 import tempfile
 import unittest
 
@@ -17,7 +18,7 @@ class BundleProducerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.stage = self.root / "stage"
         self.output = self.root / "bundle"
         self.files = {
@@ -102,9 +103,14 @@ class BundleProducerTests(unittest.TestCase):
         dependencies.write_text('{"schemaVersion":1,"archSnapshot":"2026/08/01"}')
         compositor = self.stage / "usr/bin/forge-compositor"
         if os.name != "nt":
-            compositor.chmod(0o4755)
-            with self.assertRaises(ValueError):
+            compositor.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, "bundle input mode mismatch"):
                 self.build()
+            compositor.chmod(0o4755)
+            # Some hosts mask set-ID bits on the temporary filesystem.
+            if compositor.stat().st_mode & stat.S_ISUID:
+                with self.assertRaisesRegex(ValueError, "bundle input mode mismatch"):
+                    self.build()
             compositor.chmod(0o755)
         with self.assertRaises(ValueError):
             create_bundle(self.stage, self.output, "latest", "a" * 40)

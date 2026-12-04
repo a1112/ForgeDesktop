@@ -281,13 +281,26 @@ def validate_window_assets(payloads):
         require((expected_frame if name == "decoration" else
                  {"active-center", "hover-center", "inactive-center"}) <= ids,
                 "Forge decoration SVG misses required states")
+        namespace = "{http://www.w3.org/2000/svg}"
         allowed = {"svg", "g", "rect", "path", "line"}
-        require(all(element.tag in {"{http://www.w3.org/2000/svg}" + tag
-                                    for tag in allowed}
+        local_fills = set()
+        if name == "decoration":
+            gradient_types = {"linearGradient", "radialGradient"}
+            allowed.update(gradient_types | {"defs", "stop"})
+            local_fills = {
+                f"url(#{gradient_id})"
+                for tag in gradient_types
+                for element in svg.findall(f"{namespace}defs/{namespace}{tag}")
+                if re.fullmatch(r"[\w-]+", gradient_id := element.get("id", ""))
+            }
+
+        allowed_tags = {namespace + tag for tag in allowed}
+        require(all(element.tag in allowed_tags
                     and all(not key.lower().startswith("on")
                             and "href" not in key.lower()
-                            and not re.search(r"url\s*\(|https?://|file://",
-                                              value, re.IGNORECASE)
+                            and (not re.search(r"url\s*\(|https?://|file://",
+                                               value, re.IGNORECASE)
+                                 or (key == "fill" and value in local_fills))
                             for key, value in element.attrib.items())
                     for element in svg.iter()),
                 "Forge decoration SVG contains external or active content")
@@ -551,7 +564,8 @@ def main():
     source = source_commit(args.repo)
     if args.repository_assets:
         with tempfile.TemporaryDirectory(prefix="forge-plasma-repository-") as temporary:
-            staging = Path(temporary) / "stage"
+            # The platform temp root may be symlinked. Resolve only our own scratch directory.
+            staging = Path(temporary).resolve(strict=True) / "stage"
             stage_repository_assets(args.repo, staging, profile=args.profile)
             pin = create_bundle(staging, args.output, args.version, source, profile=args.profile)
     else:

@@ -1,12 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="6" height="6" viewBox="0 0 6 6">
-  <rect id="decoration-topleft" x="0" y="0" width="1" height="1" fill="#1c2535"/>
-  <rect id="decoration-top" x="1" y="0" width="1" height="1" fill="#1c2535"/>
-  <rect id="decoration-topright" x="2" y="0" width="1" height="1" fill="#1c2535"/>
-  <rect id="decoration-left" x="0" y="1" width="1" height="1" fill="#1c2535"/>
-  <rect id="decoration-center" x="1" y="1" width="1" height="1" fill="#1c2535"/>
-  <rect id="decoration-right" x="2" y="1" width="1" height="1" fill="#1c2535"/>
-  <rect id="decoration-bottomleft" x="0" y="2" width="1" height="1" fill="#1c2535"/>
-  <rect id="decoration-bottom" x="1" y="2" width="1" height="1" fill="#1c2535"/>
-  <rect id="decoration-bottomright" x="2" y="2" width="1" height="1" fill="#1c2535"/>
-  <rect id="decoration-inactive-center" x="4" y="1" width="1" height="1" fill="#171d29"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" viewBox="0 0 35 35">
+  <defs>
+    <linearGradient id="shadow-top" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="shadow-bottom" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="shadow-left" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="shadow-right" x1="100%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.34"/>
+    </linearGradient>
+    <radialGradient id="shadow-topleft" cx="100%" cy="100%" r="100%">
+      <stop offset="0" stop-color="#000" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-topright" cx="0%" cy="100%" r="100%">
+      <stop offset="0" stop-color="#000" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-bottomleft" cx="100%" cy="0%" r="100%">
+      <stop offset="0" stop-color="#000" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow-bottomright" cx="0%" cy="0%" r="100%">
+      <stop offset="0" stop-color="#000" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Each frame slice includes the configured 16 px halo and a 1 px opaque edge. -->
+  <rect id="decoration-center" x="17" y="17" width="1" height="1" fill="#1c2535"/>
+  <g id="decoration-topleft">
+    <rect x="0" y="0" width="17" height="17" fill="url(#shadow-topleft)"/>
+    <rect x="16" y="16" width="1" height="1" fill="#1c2535"/>
+  </g>
+  <g id="decoration-top">
+    <rect x="17" y="0" width="1" height="17" fill="url(#shadow-top)"/>
+    <rect x="17" y="16" width="1" height="1" fill="#1c2535"/>
+  </g>
+  <g id="decoration-topright">
+    <rect x="18" y="0" width="17" height="17" fill="url(#shadow-topright)"/>
+    <rect x="18" y="16" width="1" height="1" fill="#1c2535"/>
+  </g>
+  <g id="decoration-left">
+    <rect x="0" y="17" width="17" height="1" fill="url(#shadow-left)"/>
+    <rect x="16" y="17" width="1" height="1" fill="#1c2535"/>
+  </g>
+  <g id="decoration-right">
+    <rect x="18" y="17" width="17" height="1" fill="url(#shadow-right)"/>
+    <rect x="18" y="17" width="1" height="1" fill="#1c2535"/>
+  </g>
+  <g id="decoration-bottomleft">
+    <rect x="0" y="18" width="17" height="17" fill="url(#shadow-bottomleft)"/>
+    <rect x="16" y="18" width="1" height="1" fill="#1c2535"/>
+  </g>
+  <g id="decoration-bottom">
+    <rect x="17" y="18" width="1" height="17" fill="url(#shadow-bottom)"/>
+    <rect x="17" y="18" width="1" height="1" fill="#1c2535"/>
+  </g>
+  <g id="decoration-bottomright">
+    <rect x="18" y="18" width="17" height="17" fill="url(#shadow-bottomright)"/>
+    <rect x="18" y="18" width="1" height="1" fill="#1c2535"/>
+  </g>
+  <rect id="decoration-inactive-center" x="17" y="17" width="1" height="1" fill="#171d29"/>
+  <g id="decoration-inactive-topleft">
+    <rect x="0" y="0" width="17" height="17" fill="url(#shadow-topleft)"/>
+    <rect x="16" y="16" width="1" height="1" fill="#171d29"/>
+  </g>
+  <g id="decoration-inactive-top">
+    <rect x="17" y="0" width="1" height="17" fill="url(#shadow-top)"/>
+    <rect x="17" y="16" width="1" height="1" fill="#171d29"/>
+  </g>
+  <g id="decoration-inactive-topright">
+    <rect x="18" y="0" width="17" height="17" fill="url(#shadow-topright)"/>
+    <rect x="18" y="16" width="1" height="1" fill="#171d29"/>
+  </g>
+  <g id="decoration-inactive-left">
+    <rect x="0" y="17" width="17" height="1" fill="url(#shadow-left)"/>
+    <rect x="16" y="17" width="1" height="1" fill="#171d29"/>
+  </g>
+  <g id="decoration-inactive-right">
+    <rect x="18" y="17" width="17" height="1" fill="url(#shadow-right)"/>
+    <rect x="18" y="17" width="1" height="1" fill="#171d29"/>
+  </g>
+  <g id="decoration-inactive-bottomleft">
+    <rect x="0" y="18" width="17" height="17" fill="url(#shadow-bottomleft)"/>
+    <rect x="16" y="18" width="1" height="1" fill="#171d29"/>
+  </g>
+  <g id="decoration-inactive-bottom">
+    <rect x="17" y="18" width="1" height="17" fill="url(#shadow-bottom)"/>
+    <rect x="17" y="18" width="1" height="1" fill="#171d29"/>
+  </g>
+  <g id="decoration-inactive-bottomright">
+    <rect x="18" y="18" width="17" height="17" fill="url(#shadow-bottomright)"/>
+    <rect x="18" y="18" width="1" height="1" fill="#171d29"/>
+  </g>
 </svg>

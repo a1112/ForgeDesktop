@@ -76,9 +76,10 @@ def validate_export(export):
                 "invalid generation identity")
         content = entry["desktopEntry"]
         require(type(content) is str and len(content.encode("utf-8")) <= MAX_ENTRY
-                and content.endswith("\n") and not any(ord(c) < 32 and c != "\n" for c in content),
+                and content.endswith("\n") and not re.search(r"[\x00-\x09\x0b-\x1f\x7f-\x9f]", content),
                 "invalid desktop entry text")
-        lines = content.splitlines()
+        # CompatForge delimits fields with LF. Unicode separators can occur in values.
+        lines = content[:-1].split("\n")
         require(lines[0] == "[Desktop Entry]", "invalid desktop group")
         fields = {}
         for line in lines[1:]:
@@ -350,8 +351,8 @@ def main():
     require(os.name == "posix" and os.geteuid() != 0, "desktop integration requires an ordinary Linux user")
     require(len(sys.argv) == 1, "desktop sync accepts no command or path arguments")
     home = Path.home()
-    data = Path(os.environ.get("XDG_DATA_HOME", home / ".local/share"))
-    state = Path(os.environ.get("XDG_STATE_HOME", home / ".local/state")) / "forge-desktop/compatforge"
+    data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share")
+    state = Path(os.environ.get("XDG_STATE_HOME") or home / ".local/state") / "forge-desktop/compatforge"
     result = reconcile(query_export(), data / "applications", state)
     cache = data / "applications/mimeinfo.cache"
     manifest = state / "launchers-v1.json"

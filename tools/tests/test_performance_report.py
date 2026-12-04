@@ -5,6 +5,16 @@ import unittest
 PATH = Path(__file__).resolve().parents[1] / 'performance_report.py'
 
 
+def process_capture(names):
+    return {'schemaVersion': 1, 'duration_seconds': 60, 'uid': 1000,
+            'selection': {'desktop': {'names': names, 'descendants': False}},
+            'summary': {'desktop': {'stable_process_set': True, 'complete_pss': True,
+                        'cpu_percent_one_core': 1, 'pss_mib_max': 90, 'pss_mib_mean': 89}},
+            'samples': [{'seconds': seconds, 'groups': {'desktop': {
+                str(pid): {'name': name} for pid, name in enumerate(names, start=1)}}}
+                for seconds in (0, 60)]}
+
+
 class PerformanceReportTests(unittest.TestCase):
     def setUp(self):
         self.assertTrue(PATH.exists(), 'performance reporter missing')
@@ -35,10 +45,7 @@ class PerformanceReportTests(unittest.TestCase):
         self.assertFalse(result['enough_samples_for_gate'])
 
     def test_unstable_short_or_incomplete_process_capture_is_not_qualified(self):
-        capture = {'schemaVersion':1, 'duration_seconds':60, 'uid':1000,
-                   'selection':{'desktop':{'names':['forge-compositor','forge-shell'], 'descendants':False}},
-                   'summary':{'desktop':{'stable_process_set':True, 'complete_pss':True,
-                     'cpu_percent_one_core':1, 'pss_mib_max':90, 'pss_mib_mean':89}}}
+        capture = process_capture(['forge-compositor', 'forge-shell'])
         self.assertTrue(self.api.processes(capture)['qualified'])
         for field in ('stable_process_set', 'complete_pss'):
             capture['summary']['desktop'][field] = False
@@ -50,6 +57,18 @@ class PerformanceReportTests(unittest.TestCase):
         self.assertFalse(self.api.processes(capture)['qualified'])
         capture['duration_seconds'] = 60
         capture['selection']['desktop']['descendants'] = True
+        self.assertFalse(self.api.processes(capture)['qualified'])
+
+    def test_exact_kwin_and_plasma_process_capture_is_supported(self):
+        capture = process_capture(['kwin_wayland', 'plasmashell'])
+        self.assertTrue(self.api.processes(capture)['qualified'])
+
+    def test_desktop_process_capture_requires_both_executables_in_every_sample(self):
+        capture = process_capture(['forge-compositor', 'forge-shell'])
+        missing_shell = capture['samples'][1]['groups']['desktop'].pop('2')
+        self.assertFalse(self.api.processes(capture)['qualified'])
+        capture['samples'][1]['groups']['desktop']['2'] = missing_shell
+        capture['samples'].clear()
         self.assertFalse(self.api.processes(capture)['qualified'])
 
     def test_novnc_timeout_is_retained_and_prevents_qualification(self):

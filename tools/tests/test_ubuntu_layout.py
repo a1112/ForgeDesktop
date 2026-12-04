@@ -29,7 +29,7 @@ class UbuntuLayoutTests(unittest.TestCase):
 
     def test_real_repository_staging_keeps_arch_bytes_and_ubuntu_receipt_closed(self):
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             for profile, expected, count in [('ubuntu-26.04', UBUNTU_LAYOUT, 24),
                                               (bundle.ARCH_PROFILE, REPO / 'plasma/look-and-feel/contents/layouts/org.kde.plasma.desktop-layout.js', 23)]:
                 stage = root / profile
@@ -42,7 +42,7 @@ class UbuntuLayoutTests(unittest.TestCase):
 
     def test_repository_staging_never_replaces_an_existing_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             with self.assertRaises(ValueError):
                 bundle.stage_repository_assets(REPO, root, profile='ubuntu-26.04')
             self.assertEqual(list(root.iterdir()), [])

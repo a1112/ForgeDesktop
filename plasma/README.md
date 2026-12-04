@@ -10,34 +10,28 @@ Qt Quick's software scene graph backend for the ForgeDesktop session. This
 environment is session-local; selecting XFCE does not inherit it. The software
 backend omits some Qt Quick shader effects and requires application checks.
 
-Stage the source files at these paths, and copy `LICENSE-MIT` to the license
-path, before running `tools/build_plasma_bundle.py`:
+Run the repository-asset producer from a clean exact-commit checkout. Give it
+a new output path whose parent already exists.
 
-```text
-usr/libexec/forge-desktop/forge-kwin-session
-usr/share/wayland-sessions/forgedesktop-kwin.desktop
-usr/share/forge-desktop/plasma/dependencies.json
-usr/share/licenses/forge-desktop/LICENSE
-usr/share/plasma/look-and-feel/org.forge.desktop/metadata.json
-usr/share/plasma/look-and-feel/org.forge.desktop/contents/defaults
-usr/share/plasma/look-and-feel/org.forge.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
-usr/share/plasma/look-and-feel/org.forge.desktop/contents/wallpapers/forge.svg
-usr/share/aurorae/themes/ForgeDark/metadata.desktop
-usr/share/aurorae/themes/ForgeDark/ForgeDarkrc
-usr/share/aurorae/themes/ForgeDark/decoration.svg
-usr/share/aurorae/themes/ForgeDark/minimize.svg
-usr/share/aurorae/themes/ForgeDark/maximize.svg
-usr/share/aurorae/themes/ForgeDark/restore.svg
-usr/share/aurorae/themes/ForgeDark/close.svg
-usr/share/plasma/plasmoids/org.forge.windowcontrols/metadata.json
-usr/share/plasma/plasmoids/org.forge.windowcontrols/contents/ui/main.qml
+```sh
+python3 tools/build_plasma_bundle.py --repository-assets \
+  --output /absolute/new-arch-bundle --version 0.2.1
+python3 tools/build_plasma_bundle.py --repository-assets --profile ubuntu-26.04 \
+  --output /absolute/new-ubuntu-bundle --version 0.2.1
 ```
 
-Only the session script is executable. The producer records the source commit
-and exact bytes in `bundle.json`. `dependencies.json` names the two essential
-upstream runtime packages and declares licenses for any bundled visual assets.
-The full package closure and its licenses belong in ForgeOS's separate signed
-lock. ForgeOS must pin the receipt digest separately and verify that closure.
+For externally prepared `--staging` inputs, follow the profile's
+`repository_asset_sources()` mapping and its dependency inventory. It includes
+the Chinese window-control catalogue, the CompatForge sync script and units,
+and the provider adapter and lock. Give mode 0755 to the session wrapper, the
+CompatForge sync script and the Ubuntu helper where present. The other payloads
+have mode 0644. [Asset mapping](../tools/build_plasma_bundle.py#L501) ·
+[Arch inventory](dependencies.json) · [Ubuntu inventory](dependencies-ubuntu.json)
+
+The producer records the source commit and exact bytes in `bundle.json`. ForgeOS
+pins the receipt digest independently and verifies the full runtime closure and
+its licenses. [Ubuntu profile](../docs/plans/2026-10-05-ubuntu-desktop-integration.md)
+
 The global theme uses public Plasma 6 theme and layout paths. It is installed
 as an option: selecting it in the isolated user session applies the Forge
 wallpaper, dark Breeze palette, top status panel and compact bottom task panel.

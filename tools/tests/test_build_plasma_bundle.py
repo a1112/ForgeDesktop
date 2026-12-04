@@ -1,6 +1,9 @@
 """KWin/Plasma candidate artifact contract and rejection behavior."""
 
+import configparser
+from contextlib import redirect_stdout
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -10,7 +13,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
+import xml.etree.ElementTree as ET
 
+from tools import build_plasma_bundle
 from tools.build_plasma_bundle import (create_bundle, eligible_path,
                                        validate_window_assets, verify_bundle)
 
@@ -32,7 +38,7 @@ class PlasmaBundleTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.stage = self.root / "stage"
         self.output = self.root / "bundle"
         self.files = {
@@ -216,6 +222,21 @@ class PlasmaBundleTests(unittest.TestCase):
             self.build()
         self.assertEqual(marker.read_text(), "keep")
 
+    def test_repository_assets_cli_uses_a_physical_path_for_its_own_temporary_stage(self):
+        alias = self.root / "linked-temp-root"
+        try:
+            alias.symlink_to(self.root, target_is_directory=True)
+        except OSError:
+            self.skipTest("symlinks unavailable")
+        argv = ["build_plasma_bundle.py", "--repository-assets",
+                "--output", str(self.output), "--version", "0.2.1"]
+        with mock.patch.object(tempfile, "tempdir", str(alias)), \
+                mock.patch.object(build_plasma_bundle, "source_commit", return_value="a" * 40), \
+                mock.patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()) as stdout:
+            build_plasma_bundle.main()
+        self.assertEqual(verify_bundle(self.output, stdout.getvalue().strip())["kind"],
+                         "plasma-session")
+
     def test_repository_session_files_build_as_reviewed(self):
         repo = Path(__file__).resolve().parents[2]
         self.assertIn(b"export QT_QUICK_BACKEND=software\n",
@@ -395,6 +416,24 @@ class PlasmaBundleTests(unittest.TestCase):
         self.assertIn('"firefox.desktop"', source)
         self.assertIn("!clientDecorated(index)", source)
 
+    def test_forge_dark_draws_shadows_for_focused_and_unfocused_windows(self):
+        theme = Path(__file__).resolve().parents[2] / "plasma/aurorae/ForgeDark"
+        config = configparser.ConfigParser()
+        config.read(theme / "ForgeDarkrc")
+        self.assertTrue(config.getboolean("General", "Shadow"))
+        for side in ("Top", "Bottom", "Left", "Right"):
+            self.assertGreater(config.getint("Layout", "Padding" + side), 0)
+
+        svg = ET.parse(theme / "decoration.svg").getroot()
+        elements = {element.get("id"): element for element in svg.iter()}
+        for prefix in ("decoration", "decoration-inactive"):
+            for slice_name in ("top", "bottom", "left", "right", "topleft",
+                               "topright", "bottomleft", "bottomright"):
+                with self.subTest(prefix=prefix, slice_name=slice_name):
+                    frame_slice = elements[f"{prefix}-{slice_name}"]
+                    self.assertTrue(any((element.get("fill") or "").startswith("url(#")
+                                        for element in frame_slice.iter()))
+
     def test_window_assets_reject_missing_external_and_wrong_metadata(self):
         repo = Path(__file__).resolve().parents[2]
         roots = (
@@ -419,6 +458,12 @@ class PlasmaBundleTests(unittest.TestCase):
         external[close] = (payloads[close][0].replace(
             b'fill="#1c2535"', b'fill="url(http://example.invalid/a)"', 1), 0o644)
         variants.append(external)
+        decoration = "usr/share/aurorae/themes/ForgeDark/decoration.svg"
+        for invalid_fill in (b"url(#missing)", b"url(https://example.invalid/a)"):
+            invalid_gradient = dict(payloads)
+            invalid_gradient[decoration] = (payloads[decoration][0].replace(
+                b"url(#shadow-top)", invalid_fill, 1), 0o644)
+            variants.append(invalid_gradient)
         wrong_id = dict(payloads)
         wrong_id[metadata] = (payloads[metadata][0].replace(
             b'"org.forge.windowcontrols"', b'"other"'), 0o644)

@@ -7,7 +7,7 @@ UseTextShadow=false
 Animation=90
 LeftButtons=
 RightButtons=IAX
-Shadow=false
+Shadow=true
 DecorationPosition=0
 
 [Layout]
@@ -25,7 +25,7 @@ ButtonWidth=48
 ButtonHeight=32
 ButtonSpacing=0
 ButtonMarginTop=0
-PaddingTop=0
-PaddingBottom=0
-PaddingLeft=0
-PaddingRight=0
+PaddingTop=16
+PaddingBottom=16
+PaddingLeft=16
+PaddingRight=16
